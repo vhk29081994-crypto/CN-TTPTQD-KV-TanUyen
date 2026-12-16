@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BGMB VĨNH TÂN</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺</text></svg>" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <style>
+    :root {
+      --bg: #f0f7fc;
+      --topbar-bg: linear-gradient(90deg, #025b96, #0284c7);
+      --topbar-text: #ffffff;
+      --panel: rgba(255, 255, 255, 0.96);
+      --panel-solid: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #e0f2fe;
+      --row-hover: #f1f5f9;
+      --input-bg: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+
+    /* ── LOGIN OVERLAY ── */
+    #login-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(135deg, #0d1b2a 0%, #0a2e4d 50%, #023e73 100%);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    #login-box {
+      width: 100%; max-width: 400px;
+      background: rgba(17, 34, 51, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 16px;
+      padding: 34px 30px 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      color: #f0f9ff;
+      text-align: center;
+    }
+    #login-logo { font-size: 44px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; }
+    #login-logo img { max-height: 58px; max-width: 120px; object-fit: contain; border-radius: 8px; }
+    #login-title { font-size: 22px; font-weight: 700; color: #38bdf8; letter-spacing: 0.3px; margin-bottom: 5px; }
+    #login-sub { font-size: 13px; color: #94a3b8; margin-bottom: 24px; }
+    .lg-field { text-align: left; margin-bottom: 14px; }
+    .lg-field label { display: block; font-size: 11px; font-weight: 700; color: #7dd3fc; letter-spacing: 0.06em; margin-bottom: 5px; }
+    .lg-input-wrap { position: relative; }
+    .lg-input {
+      width: 100%; padding: 11px 38px 11px 13px; border-radius: 9px;
+      border: 1px solid #1e3a5f; background: #0a1520; color: #e0f2fe;
+      font-size: 14px; outline: none; transition: border-color 0.15s;
+    }
+    .lg-input:focus { border-color: #38bdf8; }
+    .lg-eye {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: #7dd3fc; cursor: pointer; font-size: 15px;
+    }
+    #login-remember {
+      display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #94a3b8;
+      margin: 6px 0 14px; cursor: pointer; user-select: none; text-align: left;
+    }
+    #login-err {
+      min-height: 18px; font-size: 12.5px; color: #f87171; margin-bottom: 10px; text-align: left;
+    }
+    #login-btn {
+      width: 100%; padding: 11px; border: none; border-radius: 9px;
+      background: linear-gradient(90deg, #0284c7, #0ea5e9); color: #fff;
+      font-size: 14.5px; font-weight: 700; cursor: pointer; transition: 0.15s;
+    }
+    #login-btn:hover { background: linear-gradient(90deg, #0369a1, #38bdf8); }
+    #login-footer { margin-top: 18px; font-size: 11.5px; color: #64748b; }
+
+    /* ── APP SHELL ── */
+    #app { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+
+    /* ── TOPBAR ── */
+    #topbar {
+      height: 52px; flex-shrink: 0;
+      background: var(--topbar-bg); color: var(--topbar-text);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px; gap: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18); z-index: 1200;
+    }
+    .tb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .tb-btn-icon {
+      width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1); color: var(--topbar-text); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; transition: 0.15s;
+    }
+    .tb-btn-icon:hover { background: rgba(255,255,255,0.22); }
+    .tb-btn-icon.active { background: #ef4444; border-color: #f87171; color: #fff; }
+    .tb-logo { width: 30px; height: 30px; object-fit: contain; border-radius: 6px; display: none; }
+    .tb-brand { min-width: 0; }
+    .tb-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tb-sub { font-size: 11px; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .tb-search { position: relative; flex: 1; max-width: 340px; min-width: 140px; }
+    .tb-search input {
+      width: 100%; padding: 7px 32px 7px 12px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.14);
+      color: #fff; font-size: 13px; outline: none;
+    }
+    .tb-search input::placeholder { color: rgba(255,255,255,0.72); }
+    .tb-search .s-icon { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); opacity: 0.8; pointer-events: none; font-size: 13px; }
+    #search-results {
+      position: absolute; top: 38px; left: 0; right: 0; max-height: 320px; overflow-y: auto;
+      background: var(--panel-solid); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); display: none; z-index: 2000;
+    }
+    .sr-item { padding: 8px 12px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 12.5px; }
+    .sr-item:hover { background: var(--row-hover); }
+    .sr-item strong { display: block; color: var(--accent); font-size: 11.5px; margin-bottom: 2px; }
+
+    .tb-actions { display: flex; align-items: center; gap: 6px; position: relative; }
+    .tb-pill {
+      height: 34px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1);
+      color: var(--topbar-text); cursor: pointer; font-size: 12.5px; font-weight: 600;
+      display: flex; align-items: center; gap: 6px; white-space: nowrap; transition: 0.15s;
+    }
+    .tb-pill:hover { background: rgba(255,255,255,0.22); }
+    .tb-pill.active { background: #dc2626; border-color: #f87171; color: #fff; }
+
+    .dropdown-wrap { position: relative; }
+    .dropdown-menu {
+      position: absolute; top: 40px; right: 0; min-width: 220px;
+      background: var(--panel-solid); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+      padding: 6px; display: none; z-index: 2000;
+    }
+    .dropdown-menu.open { display: block; }
+    .dd-item {
+      width: 100%; padding: 8px 10px; border: none; background: transparent; color: var(--text);
+      text-align: left; border-radius: 7px; cursor: pointer; font-size: 13px;
+      display: flex; align-items: center; gap: 9px;
+    }
+    .dd-item:hover { background: var(--row-hover); color: var(--accent); }
+    .dd-item i { width: 16px; text-align: center; color: var(--accent); }
+
+    #tb-user-chip {
+      display: none; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; background: rgba(255,255,255,0.16); font-size: 12.5px; font-weight: 600;
+    }
+
+    /* ── EDIT MODE BAR ── */
+    #edit-bar {
+      display: none; background: #fef3c7; color: #92400e;
+      border-bottom: 1px solid #f59e0b; padding: 6px 14px;
+      align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; font-weight: 600;
+      z-index: 1100;
+    }
+    #edit-bar .eb-btns { display: flex; gap: 6px; }
+    .eb-btn {
+      padding: 4px 10px; border-radius: 6px; border: 1px solid #d97706;
+      background: #fff; color: #92400e; cursor: pointer; font-size: 12px; font-weight: 600;
+    }
+    .eb-btn.primary { background: #d97706; color: #fff; }
+    .eb-btn:hover { opacity: 0.9; }
+
+    /* ── MAIN WORKSPACE ── */
+    #main { flex: 1; display: flex; position: relative; overflow: hidden; }
+
+    /* ── SIDEBAR ── */
+    #sidebar {
+      width: 310px; flex-shrink: 0; background: var(--panel-solid);
+      border-right: 1px solid var(--border); display: flex; flex-direction: column;
+      z-index: 1000; transition: margin-left 0.2s ease;
+    }
+    #sidebar.collapsed { margin-left: -310px; }
+    .sb-tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--row-hover); }
+    .sb-tab {
+      flex: 1; padding: 10px 6px; border: none; background: transparent; color: var(--muted);
+      font-size: 12.5px; font-weight: 700; cursor: pointer; border-bottom: 2.5px solid transparent;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .sb-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel-solid); }
+    .sb-body { flex: 1; overflow-y: auto; padding: 10px; }
+    .sb-pane { display: none; }
+    .sb-pane.active { display: block; }
+
+    .layer-card {
+      border: 1px solid var(--border); border-radius: 9px; padding: 8px 9px; margin-bottom: 8px;
+      background: var(--bg);
+    }
+    .lc-top { display: flex; align-items: center; gap: 7px; }
+    .lc-swatch { width: 13px; height: 13px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.25); flex-shrink: 0; }
+    .lc-name { flex: 1; font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+    .lc-cnt { font-size: 11px; color: var(--muted); background: var(--row-hover); padding: 1px 6px; border-radius: 999px; }
+    .lc-tools { display: flex; align-items: center; gap: 4px; margin-top: 7px; flex-wrap: wrap; }
+    .lc-btn {
+      padding: 3px 7px; border-radius: 5px; border: 1px solid var(--border);
+      background: var(--panel-solid); color: var(--text); font-size: 11px; cursor: pointer;
+    }
+    .lc-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .lc-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .lc-op { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: var(--muted); }
+    .lc-op input { flex: 1; accent-color: var(--accent); }
+
+    .bm-option {
+      display: flex; align-items: center; gap: 9px; padding: 9px 10px;
+      border: 1px solid var(--border); border-radius: 8px; margin-bottom: 7px; cursor: pointer;
+      background: var(--bg); font-size: 13px; font-weight: 600;
+    }
+    .bm-option.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    .upload-zone {
+      border: 2px dashed var(--border); border-radius: 10px; padding: 20px 12px;
+      text-align: center; cursor: pointer; background: var(--bg); color: var(--muted); font-size: 12.5px;
+    }
+    .upload-zone:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── MAP CONTAINER & OVERLAYS ── */
+    #map-wrap { flex: 1; position: relative; }
+    #map { width: 100%; height: 100%; }
+
+    .floating-card {
+      position: absolute; z-index: 900; background: var(--panel);
+      backdrop-filter: blur(8px); border: 1px solid var(--border);
+      border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.18); color: var(--text);
+    }
+
+    #north-arrow {
+      top: 12px; right: 12px; width: 38px; height: 38px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 11px; color: var(--accent); pointer-events: none;
+    }
+
+    #legend-panel {
+      bottom: 44px; right: 12px; width: 240px; max-height: 300px; overflow-y: auto;
+      padding: 10px 12px; display: none; font-size: 12px;
+    }
+    #legend-panel h4 { font-size: 12px; color: var(--accent); margin-bottom: 7px; display: flex; justify-content: space-between; }
+    .leg-row { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+    .leg-box { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.25); flex-shrink: 0; }
+
+    #measure-panel {
+      top: 12px; left: 56px; padding: 10px 12px; min-width: 240px; display: none; font-size: 12.5px;
+    }
+    #measure-panel .mp-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    #measure-panel .mp-btns { display: flex; gap: 5px; margin-top: 8px; }
+
+    #coords-bar {
+      bottom: 10px; left: 12px; padding: 4px 10px; font-size: 11.5px; font-family: monospace;
+    }
+
+    /* ── SIDE INFO PANEL (thay popup giữa đối tượng) ── */
+    #info-panel {
+      position: absolute; top: 12px; right: 12px; bottom: 44px; width: 350px; max-width: calc(100% - 24px);
+      z-index: 950; display: none; flex-direction: column; overflow: hidden;
+    }
+    .ip-head {
+      padding: 10px 12px; background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 13.5px;
+    }
+    .ip-head button { background: none; border: none; color: #fff; cursor: pointer; font-size: 16px; }
+    .ip-body { flex: 1; overflow-y: auto; padding: 10px 12px; }
+    .ip-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .ip-table th {
+      text-align: left; padding: 6px 8px 6px 0; color: var(--muted); font-weight: 600;
+      border-bottom: 1px solid var(--border); width: 42%; vertical-align: top;
+    }
+    .ip-table td { padding: 6px 0; border-bottom: 1px solid var(--border); word-break: break-word; }
+    .ip-table input {
+      width: 100%; padding: 4px 6px; border: 1px solid var(--accent); border-radius: 5px;
+      background: var(--input-bg); color: var(--text); font-size: 12.5px;
+    }
+    .ip-img { width: 100%; max-height: 190px; object-fit: cover; border-radius: 8px; margin-top: 8px; cursor: pointer; border: 1px solid var(--border); }
+    .ip-foot { padding: 8px 12px; border-top: 1px solid var(--border); display: flex; gap: 6px; justify-content: flex-end; background: var(--row-hover); }
+
+    /* ── LIGHTBOX ── */
+    #lightbox {
+      position: fixed; inset: 0; z-index: 9998; background: rgba(0,0,0,0.85);
+      display: none; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out;
+    }
+    #lightbox img { max-width: 92vw; max-height: 90vh; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+
+    /* ── MODALS (Attribute Table, Query, Radius, Stats, Logout) ── */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 5000; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--panel-solid); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      display: flex; flex-direction: column; max-width: 96vw; max-height: 90vh; overflow: hidden;
+    }
+    .modal-head {
+      padding: 11px 16px; background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 14px;
+    }
+    .modal-head button { background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; }
+    .modal-body { padding: 14px 16px; overflow: auto; flex: 1; }
+    .modal-foot { padding: 10px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: var(--row-hover); }
+
+    .btn {
+      padding: 7px 12px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--panel-solid); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.danger { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+    .form-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .form-row select, .form-row input {
+      padding: 6px 9px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--input-bg); color: var(--text); font-size: 13px;
+    }
+
+    .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .data-table th {
+      position: sticky; top: 0; background: var(--row-hover); color: var(--text);
+      padding: 7px 9px; text-align: left; border-bottom: 2px solid var(--border); white-space: nowrap;
+    }
+    .data-table td { padding: 6px 9px; border-bottom: 1px solid var(--border); white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+    .data-table tbody tr { cursor: pointer; }
+    .data-table tbody tr:hover { background: var(--accent-soft); }
+
+    .stat-bar-wrap { margin-bottom: 8px; }
+    .stat-bar-lbl { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 3px; }
+    .stat-bar-track { height: 10px; background: var(--row-hover); border-radius: 999px; overflow: hidden; }
+    .stat-bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    .wg-label { background: transparent !important; border: none !important; box-shadow: none !important; white-space: nowrap; pointer-events: none; }
+    .wg-label::before { display: none !important; }
+
+    @media (max-width: 768px) {
+      #sidebar { position: absolute; top: 0; bottom: 0; left: 0; }
+      .tb-sub { display: none; }
+      .tb-pill span { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ══ LOGIN OVERLAY ══ -->
+  <div id="login-overlay">
+    <div id="login-box">
+      <div id="login-logo">🗺️</div>
+      <div id="login-title">BGMB VĨNH TÂN</div>
+      <div id="login-sub">Ứng dụng quản lý cơ sở dữ liệu bản đồ</div>
+      <div class="lg-field">
+        <label>TÊN ĐĂNG NHẬP</label>
+        <div class="lg-input-wrap">
+          <input type="text" id="lg-user" class="lg-input" placeholder="Nhập tên đăng nhập…" autocomplete="username" />
+        </div>
+      </div>
+      <div class="lg-field">
+        <label>MẬT KHẨU</label>
+        <div class="lg-input-wrap">
+          <input type="password" id="lg-pass" class="lg-input" placeholder="Nhập mật khẩu…" autocomplete="current-password" />
+          <button type="button" class="lg-eye" id="lg-pass-eye" title="Hiện/ẩn mật khẩu"><i class="fa fa-eye"></i></button>
+        </div>
+      </div>
+      <div id="login-err"></div>
+      <label id="login-remember">
+        <input type="checkbox" id="lg-rem-chk" checked />
+        <span>Lưu tên đăng nhập lần sau</span>
+      </label>
+      <button id="login-btn"><i class="fa fa-sign-in-alt"></i>&nbsp; Đăng nhập</button>
+      <div id="login-footer">Hệ thống WebGIS – OpenSource GIS</div>
+    </div>
+  </div>
+
+  <!-- ══ APP SHELL ══ -->
+  <div id="app">
+    <header id="topbar">
+      <div class="tb-left">
+        <button class="tb-btn-icon" id="btn-sidebar" title="Ẩn/hiện bảng lớp"><i class="fa fa-bars"></i></button>
+        <img id="tb-logo" class="tb-logo" alt="Logo" />
+        <div class="tb-brand">
+          <div class="tb-title" id="tb-title">BGMB VĨNH TÂN</div>
+          <div class="tb-sub" id="tb-sub">Ứng dụng quản lý cơ sở dữ liệu bản đồ</div>
+        </div>
+      </div>
+
+      <div class="tb-search" id="search-wrap">
+        <input type="text" id="search-input" placeholder="Tìm kiếm thửa đất, chủ sử dụng, thuộc tính…" autocomplete="off" />
+        <i class="fa fa-search s-icon"></i>
+        <div id="search-results"></div>
+      </div>
+
+      <div class="tb-actions">
+        <button class="tb-btn-icon" id="btn-home" title="Về toàn bộ dữ liệu"><i class="fa fa-expand-arrows-alt"></i></button>
+        <button class="tb-btn-icon" id="btn-legend" title="Chú dẫn bản đồ"><i class="fa fa-list-ul"></i></button>
+        <button class="tb-pill" id="btn-attr-table" title="Bảng thuộc tính"><i class="fa fa-table"></i><span>Thuộc tính</span></button>
+        <button class="tb-pill" id="btn-edit-mode" title="Bật chế độ sửa thuộc tính trực tiếp"><i class="fa fa-edit"></i><span>Sửa</span></button>
+
+        <div class="dropdown-wrap">
+          <button class="tb-pill" id="btn-tools-dd" title="Các công cụ phân tích & đo đạc"><i class="fa fa-tools"></i><span>Công cụ</span><i class="fa fa-caret-down"></i></button>
+          <div class="dropdown-menu" id="tools-dd-menu">
+            <button class="dd-item" data-tool="measure-dist"><i class="fa fa-ruler"></i>Đo khoảng cách</button>
+            <button class="dd-item" data-tool="measure-area"><i class="fa fa-draw-polygon"></i>Đo diện tích</button>
+            <button class="dd-item" data-tool="query"><i class="fa fa-filter"></i>Truy vấn / Lọc thuộc tính</button>
+            <button class="dd-item" data-tool="radius"><i class="fa fa-bullseye"></i>Tìm kiếm theo bán kính</button>
+            <button class="dd-item" data-tool="stats"><i class="fa fa-chart-bar"></i>Thống kê nhanh</button>
+            <button class="dd-item" data-tool="locate"><i class="fa fa-crosshairs"></i>Định vị GPS của tôi</button>
+            <button class="dd-item" data-tool="print"><i class="fa fa-print"></i>In bản đồ</button>
+          </div>
+        </div>
+
+        <div id="tb-user-chip"><i class="fa fa-user-circle"></i><span id="tb-username"></span></div>
+        <button class="tb-btn-icon" id="btn-logout" title="Đăng xuất" style="display:none"><i class="fa fa-sign-out-alt"></i></button>
+      </div>
+    </header>
+
+    <!-- ══ EDIT MODE BAR ══ -->
+    <div id="edit-bar">
+      <span><i class="fa fa-pen-to-square"></i> Chế độ chỉnh sửa thuộc tính đang BẬT — Click vào đối tượng trên bản đồ để sửa.</span>
+      <div class="eb-btns">
+        <button class="eb-btn primary" id="eb-export-btn"><i class="fa fa-download"></i> Xuất GeoJSON đã sửa</button>
+        <button class="eb-btn" id="eb-reset-btn"><i class="fa fa-undo"></i> Khôi phục gốc</button>
+        <button class="eb-btn" id="eb-close-btn">Tắt sửa</button>
+      </div>
+    </div>
+
+    <div id="main">
+      <!-- ── SIDEBAR ── -->
+      <aside id="sidebar">
+        <div class="sb-tabs">
+          <button class="sb-tab active" data-tab="layers"><i class="fa fa-layer-group"></i>Lớp</button>
+          <button class="sb-tab" data-tab="basemap"><i class="fa fa-map"></i>Nền</button>
+          <button class="sb-tab" data-tab="upload"><i class="fa fa-upload"></i>Tải lên</button>
+        </div>
+        <div class="sb-body">
+          <div class="sb-pane active" id="pane-layers"></div>
+          <div class="sb-pane" id="pane-basemap">
+            <div class="bm-option" data-bm="google_hybrid"><i class="fa fa-satellite"></i>Google Vệ tinh + Nhãn</div>
+            <div class="bm-option" data-bm="google_sat"><i class="fa fa-globe"></i>Google Vệ tinh</div>
+            <div class="bm-option" data-bm="google_road"><i class="fa fa-road"></i>Google Đường phố</div>
+            <div class="bm-option" data-bm="osm"><i class="fa fa-map-marked-alt"></i>OpenStreetMap</div>
+            <div class="bm-option" data-bm="carto_light"><i class="fa fa-sun"></i>CartoDB Sáng</div>
+            <div class="bm-option" data-bm="carto_dark"><i class="fa fa-moon"></i>CartoDB Tối</div>
+          </div>
+          <div class="sb-pane" id="pane-upload">
+            <div class="upload-zone" id="upload-drop">
+              <i class="fa fa-cloud-upload-alt" style="font-size:28px;margin-bottom:8px;display:block;"></i>
+              <b>Chọn file GeoJSON (.geojson / .json)</b><br/>
+              <small>Chồng xếp nhanh lớp dữ liệu lên bản đồ (chỉ lưu tạm trên trình duyệt)</small>
+              <input type="file" id="upload-file-input" accept=".geojson,.json" style="display:none" />
+            </div>
+            <div id="upload-status" style="margin-top:10px;font-size:12px;color:var(--muted);"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ── MAP ── -->
+      <div id="map-wrap">
+        <div id="map"></div>
+
+        <div class="floating-card" id="north-arrow"><i class="fa fa-location-arrow" style="transform:rotate(-45deg);font-size:13px;"></i><span>N</span></div>
+
+        <div class="floating-card" id="measure-panel">
+          <div class="mp-head"><span id="mp-title">Đo đạc</span><button class="lc-btn" id="mp-close">✕</button></div>
+          <div id="mp-result">Click lên bản đồ để bắt đầu đo…</div>
+          <div class="mp-btns">
+            <button class="lc-btn" id="mp-undo">Xóa điểm cuối</button>
+            <button class="lc-btn" id="mp-clear">Xóa hết</button>
+          </div>
+        </div>
+
+        <div class="floating-card" id="legend-panel">
+          <h4><span>Chú dẫn bản đồ</span><button class="lc-btn" id="leg-close">✕</button></h4>
+          <div id="legend-body"></div>
+        </div>
+
+        <div class="floating-card" id="info-panel">
+          <div class="ip-head">
+            <span id="ip-title">Thông tin đối tượng</span>
+            <button id="ip-close" title="Đóng">✕</button>
+          </div>
+          <div class="ip-body" id="ip-body"></div>
+          <div class="ip-foot" id="ip-foot" style="display:none">
+            <button class="btn primary" id="ip-save-btn"><i class="fa fa-save"></i> Lưu thay đổi</button>
+          </div>
+        </div>
+
+        <div class="floating-card" id="coords-bar">Lat: ---, Lng: --- | Zoom: --</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ LIGHTBOX ══ -->
+  <div id="lightbox"><img id="lightbox-img" alt="Preview" /></div>
+
+  <!-- ══ MODAL: ATTRIBUTE TABLE ══ -->
+  <div class="modal-backdrop" id="modal-attr">
+    <div class="modal-box" style="width:1050px;height:82vh;">
+      <div class="modal-head">
+        <span><i class="fa fa-table"></i>&nbsp; Bảng thuộc tính</span>
+        <button data-close="modal-attr">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:8px;overflow:hidden;">
+        <div class="form-row" style="margin-bottom:0;">
+          <select id="at-layer-sel"></select>
+          <input type="text" id="at-search" placeholder="Lọc nhanh trong bảng…" style="flex:1;min-width:180px;" />
+          <span id="at-count" style="font-size:12px;color:var(--muted);"></span>
+          <button class="btn" id="at-csv"><i class="fa fa-file-csv"></i> Xuất CSV</button>
+          <button class="btn" id="at-geojson"><i class="fa fa-file-code"></i> Xuất GeoJSON</button>
+        </div>
+        <div style="flex:1;overflow:auto;border:1px solid var(--border);border-radius:8px;">
+          <table class="data-table" id="at-table"><thead></thead><tbody></tbody></table>
+        </div>
+        <div class="form-row" style="justify-content:space-between;margin-bottom:0;">
+          <div style="font-size:12px;color:var(--muted);">Click vào một dòng để phóng tới đối tượng trên bản đồ.</div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="btn" id="at-prev">◀ Trước</button>
+            <span id="at-page-info" style="font-size:12px;font-weight:600;">1 / 1</span>
+            <button class="btn" id="at-next">Sau ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL: QUERY / FILTER ══ -->
+  <div class="modal-backdrop" id="modal-query">
+    <div class="modal-box" style="width:760px;max-height:84vh;">
+      <div class="modal-head">
+        <span><i class="fa fa-filter"></i>&nbsp; Truy vấn / Lọc thuộc tính</span>
+        <button data-close="modal-query">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <select id="qf-layer"></select>
+          <select id="qf-field"></select>
+          <select id="qf-op">
+            <option value="contains">Chứa (contains)</option>
+            <option value="eq">Bằng (=)</option>
+            <option value="neq">Khác (!=)</option>
+            <option value="gt">Lớn hơn (>)</option>
+            <option value="lt">Nhỏ hơn (<)</option>
+          </select>
+          <input type="text" id="qf-val" placeholder="Nhập giá trị cần lọc…" style="flex:1;min-width:140px;" />
+          <button class="btn primary" id="qf-run">Lọc</button>
+          <button class="btn" id="qf-clear">Bỏ lọc</button>
+        </div>
+        <div id="qf-summary" style="font-size:12.5px;margin-bottom:8px;color:var(--accent);font-weight:600;"></div>
+        <div style="max-height:340px;overflow:auto;border:1px solid var(--border);border-radius:8px;">
+          <table class="data-table" id="qf-table"><thead></thead><tbody></tbody></table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="qf-csv"><i class="fa fa-file-csv"></i> Xuất CSV</button>
+        <button class="btn" id="qf-geojson"><i class="fa fa-file-code"></i> Xuất GeoJSON</button>
+        <button class="btn primary" data-close="modal-query">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL: RADIUS SEARCH ══ -->
+  <div class="modal-backdrop" id="modal-radius">
+    <div class="modal-box" style="width:680px;max-height:84vh;">
+      <div class="modal-head">
+        <span><i class="fa fa-bullseye"></i>&nbsp; Tìm kiếm theo bán kính</span>
+        <button data-close="modal-radius">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <select id="rs-layer"></select>
+          <input type="number" id="rs-radius" value="500" min="10" step="50" style="width:120px;" />
+          <span style="font-size:12.5px;">mét</span>
+          <button class="btn primary" id="rs-pick"><i class="fa fa-map-marker-alt"></i> Chọn điểm trên bản đồ</button>
+          <button class="btn" id="rs-clear">Xóa vùng</button>
+        </div>
+        <div id="rs-summary" style="font-size:12.5px;margin-bottom:8px;color:var(--accent);font-weight:600;">Bấm "Chọn điểm trên bản đồ" rồi click vào vị trí tâm cần tìm.</div>
+        <div style="max-height:320px;overflow:auto;border:1px solid var(--border);border-radius:8px;">
+          <table class="data-table" id="rs-table"><thead></thead><tbody></tbody></table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="rs-csv"><i class="fa fa-file-csv"></i> Xuất CSV</button>
+        <button class="btn primary" data-close="modal-radius">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL: STATISTICS ══ -->
+  <div class="modal-backdrop" id="modal-stats">
+    <div class="modal-box" style="width:680px;max-height:84vh;">
+      <div class="modal-head">
+        <span><i class="fa fa-chart-bar"></i>&nbsp; Thống kê nhanh theo thuộc tính</span>
+        <button data-close="modal-stats">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <select id="st-layer"></select>
+          <select id="st-group"></select>
+          <select id="st-metric"></select>
+          <button class="btn primary" id="st-run">Thống kê</button>
+        </div>
+        <div id="st-summary" style="font-size:12.5px;margin-bottom:10px;color:var(--accent);font-weight:600;"></div>
+        <div id="st-bars"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" data-close="modal-stats">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL: LOGOUT CONFIRM ══ -->
+  <div class="modal-backdrop" id="modal-logout">
+    <div class="modal-box" style="width:360px;">
+      <div class="modal-head">
+        <span><i class="fa fa-sign-out-alt"></i>&nbsp; Đăng xuất</span>
+        <button data-close="modal-logout">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;padding:22px 16px;">
+        Xin chào <b id="lm-username"></b>!<br/>Bạn có chắc muốn thoát khỏi hệ thống?
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close="modal-logout">Hủy</button>
+        <button class="btn danger" id="btn-confirm-logout">Đăng xuất</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script>
+    window.WEBGIS_CONFIG = {"title": "BGMB VĨNH TÂN", "subtitle": "Ứng dụng quản lý cơ sở dữ liệu bản đồ", "logo": "", "defaultBasemap": "google_sat", "enablePopup": true, "enableSearch": true, "initialView": {"autoFit": true, "lat": 11.101732, "lng": 106.719974, "zoom": 15}, "auth": {"enabled": false, "accounts": []}};
+    window.WEBGIS_LAYERS = [];
+  </script>
+  <script src="data/lv61_elements.js"></script>
+  <script src="data/lv61_elements_2.js"></script>
+  <script src="data/mat_bang_level_18_linestring.js"></script>
+  <script src="data/mat_bang_level_18_polygon.js"></script>
+  <script src="data/mat_bang_level_27_polygon.js"></script>
+  <script src="data/mat_bang_level_60_linestring.js"></script>
+  <script src="data/mat_bang_level_61_linestring.js"></script>
+  <script src="data/mat_bang_level_62_polygon.js"></script>
+  <script src="data/mat_bang_level_63_linestring.js"></script>
+  <script src="data/mat_bang_level_63_polygon.js"></script>
+  <script>
+    (function () {
+      const cfg = window.WEBGIS_CONFIG;
+
+      // ── Pure JS SHA-256 (works offline on file:/// as well as https://) ──
+      function sha256Hex(ascii) {
+        function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
+        const maxWord = Math.pow(2, 32);
+        const words = [];
+        const bytes = new TextEncoder().encode(ascii);
+        const bitLen = bytes.length * 8;
+        for (let i = 0; i < bytes.length; i++) words[i >> 2] |= bytes[i] << ((3 - (i % 4)) * 8);
+        words[bytes.length >> 2] |= 0x80 << ((3 - (bytes.length % 4)) * 8);
+        words[((bytes.length + 8) >> 6) * 16 + 15] = bitLen;
+        const hash = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+        const k = [
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        ];
+        const w = new Array(64);
+        for (let j = 0; j < words.length; j += 16) {
+          let [a,b,c,d,e,f,g,h] = hash;
+          for (let i = 0; i < 64; i++) {
+            if (i < 16) w[i] = words[j + i] | 0;
+            else {
+              const s0 = rightRotate(w[i-15], 7) ^ rightRotate(w[i-15], 18) ^ (w[i-15] >>> 3);
+              const s1 = rightRotate(w[i-2], 17) ^ rightRotate(w[i-2], 19) ^ (w[i-2] >>> 10);
+              w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+            }
+            const S1 = rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25);
+            const ch = (e & f) ^ ((~e) & g);
+            const temp1 = (h + S1 + ch + k[i] + w[i]) | 0;
+            const S0 = rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const temp2 = (S0 + maj) | 0;
+            h = g; g = f; f = e; e = (d + temp1) | 0; d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+          }
+          hash[0] = (hash[0] + a) | 0; hash[1] = (hash[1] + b) | 0;
+          hash[2] = (hash[2] + c) | 0; hash[3] = (hash[3] + d) | 0;
+          hash[4] = (hash[4] + e) | 0; hash[5] = (hash[5] + f) | 0;
+          hash[6] = (hash[6] + g) | 0; hash[7] = (hash[7] + h) | 0;
+        }
+        return hash.map((v) => ((v < 0 ? v + maxWord : v).toString(16)).padStart(8, "0")).join("");
+      }
+
+      // ── Branding ──
+      if (cfg.logo) {
+        const tbLogo = document.getElementById("tb-logo");
+        tbLogo.src = cfg.logo; tbLogo.style.display = "block";
+        document.getElementById("login-logo").innerHTML = `<img src="${cfg.logo}" alt="Logo" />`;
+      }
+      if (!cfg.subtitle) {
+        document.getElementById("tb-sub").style.display = "none";
+      }
+
+      // ── Login System ──
+      const auth = cfg.auth || { enabled: false, accounts: [] };
+      const SESSION_KEY = "wg_auth_user_" + (cfg.title || "map");
+      const REM_KEY = "wg_rem_user_" + (cfg.title || "map");
+      const loginOverlay = document.getElementById("login-overlay");
+      const userChip = document.getElementById("tb-user-chip");
+      const btnLogout = document.getElementById("btn-logout");
+
+      function showLoggedIn(username) {
+        loginOverlay.style.display = "none";
+        document.getElementById("tb-username").textContent = username;
+        document.getElementById("lm-username").textContent = username;
+        userChip.style.display = "flex";
+        btnLogout.style.display = "flex";
+      }
+
+      if (auth.enabled && auth.accounts && auth.accounts.length > 0) {
+        const savedUser = sessionStorage.getItem(SESSION_KEY);
+        if (savedUser) {
+          showLoggedIn(savedUser);
+        } else {
+          loginOverlay.style.display = "flex";
+          const remUser = localStorage.getItem(REM_KEY);
+          if (remUser) document.getElementById("lg-user").value = remUser;
+        }
+      }
+
+      document.getElementById("lg-pass-eye").addEventListener("click", function () {
+        const inp = document.getElementById("lg-pass");
+        const isPwd = inp.type === "password";
+        inp.type = isPwd ? "text" : "password";
+        this.innerHTML = isPwd ? '<i class="fa fa-eye-slash"></i>' : '<i class="fa fa-eye"></i>';
+      });
+
+      function doLogin() {
+        const u = document.getElementById("lg-user").value.trim();
+        const p = document.getElementById("lg-pass").value;
+        const err = document.getElementById("login-err");
+        if (!u || !p) { err.textContent = "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu."; return; }
+        const pHash = sha256Hex(p);
+        const matched = (auth.accounts || []).find((acc) => acc.username.toLowerCase() === u.toLowerCase() && acc.password_hash === pHash);
+        if (!matched) {
+          err.textContent = "Sai tên đăng nhập hoặc mật khẩu!";
+          return;
+        }
+        err.textContent = "";
+        sessionStorage.setItem(SESSION_KEY, matched.username);
+        if (document.getElementById("lg-rem-chk").checked) localStorage.setItem(REM_KEY, matched.username);
+        else localStorage.removeItem(REM_KEY);
+        showLoggedIn(matched.username);
+      }
+
+      document.getElementById("login-btn").addEventListener("click", doLogin);
+      document.getElementById("lg-pass").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+      document.getElementById("lg-user").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("lg-pass").focus(); });
+
+      btnLogout.addEventListener("click", () => document.getElementById("modal-logout").classList.add("open"));
+      document.getElementById("btn-confirm-logout").addEventListener("click", function () {
+        sessionStorage.removeItem(SESSION_KEY);
+        document.getElementById("modal-logout").classList.remove("open");
+        document.getElementById("lg-pass").value = "";
+        loginOverlay.style.display = "flex";
+      });
+
+      // ── Map Initialization ──
+      const initV = cfg.initialView || { autoFit: true, lat: 10.98, lng: 106.75, zoom: 13 };
+      const map = L.map("map", { zoomControl: true }).setView([initV.lat || 10.98, initV.lng || 106.75], initV.zoom || 13);
+      L.control.scale({ imperial: false, position: "bottomleft" }).addTo(map);
+
+      const basemaps = {
+        google_hybrid: L.tileLayer("https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", { maxZoom: 21, attribution: "Google Hybrid" }),
+        google_sat: L.tileLayer("https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", { maxZoom: 21, attribution: "Google Satellite" }),
+        google_road: L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", { maxZoom: 21, attribution: "Google Maps" }),
+        osm: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }),
+        carto_light: L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { maxZoom: 20, attribution: "&copy; CARTO" }),
+        carto_dark: L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 20, attribution: "&copy; CARTO" })
+      };
+
+      let curBm = basemaps[cfg.defaultBasemap] ? cfg.defaultBasemap : "google_hybrid";
+      basemaps[curBm].addTo(map);
+
+      function setBasemap(key) {
+        if (!basemaps[key]) return;
+        map.removeLayer(basemaps[curBm]);
+        curBm = key;
+        basemaps[curBm].addTo(map);
+        document.querySelectorAll(".bm-option").forEach((el) => el.classList.toggle("active", el.dataset.bm === key));
+      }
+      document.querySelectorAll(".bm-option").forEach((el) => {
+        if (el.dataset.bm === curBm) el.classList.add("active");
+        el.addEventListener("click", () => setBasemap(el.dataset.bm));
+      });
+
+      // ── Sidebar & Tabs ──
+      document.getElementById("btn-sidebar").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.toggle("collapsed");
+        setTimeout(() => map.invalidateSize(), 220);
+      });
+      document.querySelectorAll(".sb-tab").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".sb-tab").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".sb-pane").forEach((p) => p.classList.remove("active"));
+          this.classList.add("active");
+          document.getElementById("pane-" + this.dataset.tab).classList.add("active");
+        });
+      });
+
+      // ── Helper Functions ──
+      function esc(str) {
+        return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function downloadBlob(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      function exportFeaturesCSV(features, fields, aliases, filename) {
+        const header = fields.map((f) => `"${String(aliases[f] || f).replace(/"/g, '""')}"`).join(",");
+        const rows = features.map((ft) => fields.map((f) => `"${String(ft.properties?.[f] ?? "").replace(/"/g, '""')}"`).join(","));
+        downloadBlob("\uFEFF" + [header, ...rows].join("\r\n"), filename, "text/csv;charset=utf-8;");
+      }
+      function exportFeaturesGeoJSON(features, name, filename) {
+        const fc = { type: "FeatureCollection", name: name, features: features };
+        downloadBlob(JSON.stringify(fc, null, 2), filename, "application/geo+json;charset=utf-8;");
+      }
+
+      // ── Layer Loading & State ──
+      const allBounds = L.latLngBounds([]);
+      const layerEntries = [];
+      const searchableItems = [];
+      const highlightGroup = L.featureGroup().addTo(map);
+      const paneLayers = document.getElementById("pane-layers");
+      const legendBody = document.getElementById("legend-body");
+
+      let editMode = false;
+      let activeInfoContext = null; // { entry, feature, leafletLayer }
+
+      function buildLabelText(lbl, props) {
+        if (!lbl || !lbl.fields || !lbl.fields.length) return "";
+        const sep = lbl.separator ?? " - ";
+        return lbl.fields.map((f) => props?.[f]).filter((v) => v !== "" && v !== null && v !== undefined).join(sep);
+      }
+
+      function openSideInfo(entry, feature, leafletLayer) {
+        activeInfoContext = { entry, feature, leafletLayer };
+        const panel = document.getElementById("info-panel");
+        document.getElementById("ip-title").textContent = entry.lInfo.name;
+        const aliases = entry.lInfo.aliases || {};
+        const imgFields = new Set(entry.lInfo.imageFields || []);
+        const props = feature.properties || {};
+
+        let rows = "";
+        let imgs = "";
+        entry.lInfo.fields.forEach((k) => {
+          const v = props[k] ?? "";
+          const label = aliases[k] || k;
+          const sVal = String(v).trim();
+          if (!editMode && imgFields.has(k) && (sVal.startsWith("http://") || sVal.startsWith("https://") || sVal.startsWith("data:image"))) {
+            imgs += `<img class="ip-img" src="${esc(sVal)}" alt="${esc(label)}" />`;
+          } else if (editMode) {
+            rows += `<tr><th>${esc(label)}</th><td><input type="text" data-field="${esc(k)}" value="${esc(v)}" /></td></tr>`;
+          } else if (sVal !== "") {
+            rows += `<tr><th>${esc(label)}</th><td>${esc(sVal)}</td></tr>`;
+          }
+        });
+        if (!rows && !imgs) rows = "<tr><td colspan='2'>Không có thuộc tính</td></tr>";
+
+        const body = document.getElementById("ip-body");
+        body.innerHTML = `<table class="ip-table">${rows}</table>${imgs}`;
+        body.querySelectorAll(".ip-img").forEach((img) => {
+          img.addEventListener("click", () => {
+            document.getElementById("lightbox-img").src = img.src;
+            document.getElementById("lightbox").style.display = "flex";
+          });
+        });
+
+        document.getElementById("ip-foot").style.display = editMode ? "flex" : "none";
+        panel.style.display = "flex";
+      }
+
+      document.getElementById("ip-close").addEventListener("click", () => {
+        document.getElementById("info-panel").style.display = "none";
+      });
+      document.getElementById("lightbox").addEventListener("click", function () {
+        this.style.display = "none";
+      });
+
+      document.getElementById("ip-save-btn").addEventListener("click", function () {
+        if (!activeInfoContext) return;
+        const { entry, feature, leafletLayer } = activeInfoContext;
+        document.querySelectorAll("#ip-body input[data-field]").forEach((inp) => {
+          feature.properties[inp.dataset.field] = inp.value;
+        });
+        entry.modified = true;
+        // Update label tooltip if enabled
+        const lText = buildLabelText(entry.lbl, feature.properties);
+        if (leafletLayer.getTooltip && leafletLayer.getTooltip()) {
+          leafletLayer.setTooltipContent(formatLabelHtml(entry.lbl, lText));
+        }
+        try {
+          localStorage.setItem("wg_edits_" + entry.lInfo.id, JSON.stringify(entry.lInfo.geojson));
+        } catch (e) {}
+        alert("Đã lưu thay đổi thuộc tính!");
+        openSideInfo(entry, feature, leafletLayer);
+      });
+
+      function formatLabelHtml(lbl, text) {
+        const halo = lbl.bufferEnabled
+          ? `text-shadow:-1px -1px 0 ${lbl.bufferColor || "#fff"},1px -1px 0 ${lbl.bufferColor || "#fff"},-1px 1px 0 ${lbl.bufferColor || "#fff"},1px 1px 0 ${lbl.bufferColor || "#fff"};`
+          : "";
+        return `<span style="font-size:${lbl.fontSize || 11}px;font-weight:${lbl.bold ? 700 : 400};color:${lbl.color || "#0f172a"};${halo}">${esc(text)}</span>`;
+      }
+
+      function addLayerToApp(lInfo, isUploaded) {
+        // Check saved edits in localStorage
+        const origGeojson = JSON.parse(JSON.stringify(lInfo.geojson));
+        try {
+          const saved = localStorage.getItem("wg_edits_" + lInfo.id);
+          if (saved && !isUploaded) lInfo.geojson = JSON.parse(saved);
+        } catch (e) {}
+
+        const st = lInfo.style || { fillColor: "#0284c7", strokeColor: "#0284c7", fillOpacity: 0.35, weight: 2, radius: 6 };
+        const lbl = lInfo.label || { enabled: false, fields: [], minZoom: 13 };
+        const disp = lInfo.display || {};
+        const clsField = st.classifyField || "";
+        const clsColors = st.classifyColors || {};
+
+        function getColor(feature) {
+          if (clsField && feature.properties) {
+            const k = String(feature.properties[clsField] ?? "");
+            if (clsColors[k]) return clsColors[k];
+          }
+          return st.fillColor || "#0284c7";
+        }
+
+        const entry = {
+          lInfo,
+          origGeojson,
+          st,
+          lbl,
+          labelsOn: Boolean(lbl.enabled),
+          modified: false,
+          geoLayer: null,
+          mapGroup: null,
+          featureLayers: []
+        };
+
+        const geoLayer = L.geoJSON(lInfo.geojson, {
+          style: (feature) => {
+            const fc = getColor(feature);
+            return {
+              color: clsField ? fc : (st.strokeColor || fc),
+              fillColor: fc,
+              fillOpacity: st.noFill ? 0 : (st.fillOpacity ?? 0.35),
+              weight: st.weight ?? 2,
+              dashArray: st.dashArray || null
+            };
+          },
+          pointToLayer: (feature, latlng) => {
+            const fc = getColor(feature);
+            return L.circleMarker(latlng, {
+              radius: st.radius || 6,
+              color: st.strokeColor || "#ffffff",
+              weight: 1.5,
+              fillColor: fc,
+              fillOpacity: st.fillOpacity ?? 0.9
+            });
+          },
+          onEachFeature: (feature, layer) => {
+            entry.featureLayers.push({ feature, layer });
+            layer.on("click", (ev) => {
+              if (measureMode || radiusPicking) return;
+              L.DomEvent.stopPropagation(ev);
+              if (cfg.enablePopup || editMode) openSideInfo(entry, feature, layer);
+            });
+            layer.on("mouseover", () => { if (layer.setStyle) layer.setStyle({ weight: (st.weight || 2) + 2 }); });
+            layer.on("mouseout", () => geoLayer.resetStyle(layer));
+
+            const lText = buildLabelText(lbl, feature.properties);
+            if (lText) {
+              layer.bindTooltip(formatLabelHtml(lbl, lText), { permanent: true, direction: "center", className: "wg-label" });
+            }
+
+            const sFields = (lInfo.searchFields && lInfo.searchFields.length) ? lInfo.searchFields : (lInfo.fields || []);
+            const aliases = lInfo.aliases || {};
+            const vals = [];
+            sFields.forEach((f) => {
+              const v = feature.properties?.[f];
+              if (v !== "" && v !== null && v !== undefined) vals.push(`${aliases[f] || f}: ${v}`);
+            });
+            if (vals.length) {
+              searchableItems.push({
+                entry,
+                feature,
+                layer,
+                layerName: lInfo.name,
+                searchText: vals.join(" | ").toLowerCase(),
+                preview: vals.slice(0, 3).join(" • ")
+              });
+            }
+          }
+        });
+
+        let mapGroup = geoLayer;
+        if (disp.cluster && st.geomType === "Point" && typeof L.markerClusterGroup === "function") {
+          const cg = L.markerClusterGroup();
+          cg.addLayer(geoLayer);
+          mapGroup = cg;
+        }
+        entry.geoLayer = geoLayer;
+        entry.mapGroup = mapGroup;
+        layerEntries.push(entry);
+
+        const visible = !disp.hiddenByDefault;
+        if (visible) mapGroup.addTo(map);
+        if (geoLayer.getBounds().isValid()) allBounds.extend(geoLayer.getBounds());
+
+        // Sidebar Card
+        const card = document.createElement("div");
+        card.className = "layer-card";
+        const initOp = Math.round((st.fillOpacity ?? 0.35) * 100);
+        card.innerHTML = `
+          <div class="lc-top">
+            <input type="checkbox" ${visible ? "checked" : ""} />
+            <span class="lc-swatch" style="background:${esc(st.fillColor || "#0284c7")}"></span>
+            <span class="lc-name" title="${esc(lInfo.name)}">${esc(lInfo.name)}</span>
+            <span class="lc-cnt">${lInfo.count}</span>
+          </div>
+          <div class="lc-tools">
+            <button class="lc-btn btn-zoom" title="Phóng tới lớp"><i class="fa fa-search-plus"></i></button>
+            <button class="lc-btn btn-tbl" title="Bảng thuộc tính"><i class="fa fa-table"></i></button>
+            <button class="lc-btn btn-lbl ${entry.labelsOn ? "on" : ""}" title="Bật/tắt nhãn"><i class="fa fa-tag"></i> Nhãn</button>
+          </div>
+          <div class="lc-op">
+            <span>Độ mờ</span>
+            <input type="range" min="0" max="100" value="${initOp}" />
+            <span class="op-txt">${initOp}%</span>
+          </div>
+        `;
+        card.querySelector('input[type="checkbox"]').addEventListener("change", function () {
+          if (this.checked) map.addLayer(mapGroup);
+          else map.removeLayer(mapGroup);
+          syncLabels();
+        });
+        card.querySelector(".btn-zoom").addEventListener("click", () => {
+          if (geoLayer.getBounds().isValid()) map.fitBounds(geoLayer.getBounds(), { padding: [30, 30] });
+        });
+        card.querySelector(".btn-tbl").addEventListener("click", () => openAttrTable(entry.lInfo.id));
+        const btnLbl = card.querySelector(".btn-lbl");
+        btnLbl.addEventListener("click", () => {
+          entry.labelsOn = !entry.labelsOn;
+          btnLbl.classList.toggle("on", entry.labelsOn);
+          syncLabels();
+        });
+        const opRange = card.querySelector('input[type="range"]');
+        const opTxt = card.querySelector(".op-txt");
+        opRange.addEventListener("input", function () {
+          const v = Number(this.value) / 100;
+          opTxt.textContent = this.value + "%";
+          geoLayer.setStyle({ fillOpacity: st.noFill ? 0 : v, opacity: Math.max(0.15, v) });
+        });
+        paneLayers.appendChild(card);
+
+        // Legend entry
+        const legDiv = document.createElement("div");
+        legDiv.style.marginBottom = "8px";
+        let legRows = `<div class="leg-row"><span class="leg-box" style="background:${esc(st.fillColor || "#0284c7")}"></span><b>${esc(lInfo.name)}</b></div>`;
+        if (clsField && Object.keys(clsColors).length) {
+          Object.entries(clsColors).slice(0, 15).forEach(([k, col]) => {
+            legRows += `<div class="leg-row" style="padding-left:14px;"><span class="leg-box" style="background:${esc(col)}"></span><span>${esc(k || "(Trống)")}</span></div>`;
+          });
+        }
+        legDiv.innerHTML = legRows;
+        legendBody.appendChild(legDiv);
+      }
+
+      window.WEBGIS_LAYERS.forEach((l) => addLayerToApp(l, false));
+
+      function syncLabels() {
+        const z = map.getZoom();
+        layerEntries.forEach((entry) => {
+          const onMap = map.hasLayer(entry.mapGroup);
+          const show = onMap && entry.labelsOn && z >= (entry.lbl.minZoom || 0);
+          entry.geoLayer.eachLayer((fl) => {
+            if (fl.getTooltip && fl.getTooltip()) {
+              if (show) fl.openTooltip();
+              else fl.closeTooltip();
+            }
+          });
+        });
+      }
+      map.on("zoomend", syncLabels);
+      if (initV.autoFit && allBounds.isValid()) map.fitBounds(allBounds, { padding: [30, 30] });
+      syncLabels();
+
+      // ── Upload GeoJSON on Browser ──
+      const upDrop = document.getElementById("upload-drop");
+      const upInput = document.getElementById("upload-file-input");
+      upDrop.addEventListener("click", () => upInput.click());
+      upInput.addEventListener("change", function () {
+        const file = this.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const gj = JSON.parse(ev.target.result);
+            const feats = gj.features || [];
+            const fields = feats.length && feats[0].properties ? Object.keys(feats[0].properties) : [];
+            const newLayer = {
+              id: "upload_" + Date.now(),
+              name: file.name.replace(/\.(geo)?json$/i, ""),
+              count: feats.length,
+              fields: fields,
+              searchFields: fields,
+              aliases: {},
+              imageFields: [],
+              style: { fillColor: "#f59e0b", strokeColor: "#d97706", fillOpacity: 0.35, weight: 2, radius: 6 },
+              label: { enabled: false, fields: [], minZoom: 13 },
+              display: {},
+              geojson: gj
+            };
+            addLayerToApp(newLayer, true);
+            populateLayerSelects();
+            document.getElementById("upload-status").textContent = `Đã thêm lớp "${newLayer.name}" (${feats.length} đối tượng).`;
+          } catch (err) {
+            document.getElementById("upload-status").textContent = "Lỗi đọc file GeoJSON: " + err.message;
+          }
+        };
+        reader.readAsText(file, "utf-8");
+      });
+
+      // ── Topbar Controls ──
+      document.getElementById("btn-home").addEventListener("click", () => {
+        if (allBounds.isValid()) map.fitBounds(allBounds, { padding: [30, 30] });
+      });
+      document.getElementById("btn-legend").addEventListener("click", () => {
+        const lp = document.getElementById("legend-panel");
+        lp.style.display = lp.style.display === "block" ? "none" : "block";
+      });
+      document.getElementById("leg-close").addEventListener("click", () => {
+        document.getElementById("legend-panel").style.display = "none";
+      });
+
+      // ── Edit Mode ──
+      const btnEdit = document.getElementById("btn-edit-mode");
+      const editBar = document.getElementById("edit-bar");
+      function setEditMode(on) {
+        editMode = on;
+        btnEdit.classList.toggle("active", editMode);
+        editBar.style.display = editMode ? "flex" : "none";
+        if (activeInfoContext && document.getElementById("info-panel").style.display === "flex") {
+          openSideInfo(activeInfoContext.entry, activeInfoContext.feature, activeInfoContext.leafletLayer);
+        }
+      }
+      btnEdit.addEventListener("click", () => setEditMode(!editMode));
+      document.getElementById("eb-close-btn").addEventListener("click", () => setEditMode(false));
+      document.getElementById("eb-export-btn").addEventListener("click", () => {
+        const target = activeInfoContext ? activeInfoContext.entry : layerEntries[0];
+        if (!target) return;
+        exportFeaturesGeoJSON(target.lInfo.geojson.features, target.lInfo.name, target.lInfo.id + "_edited.geojson");
+      });
+      document.getElementById("eb-reset-btn").addEventListener("click", () => {
+        if (!confirm("Khôi phục toàn bộ thuộc tính về dữ liệu gốc?")) return;
+        layerEntries.forEach((e) => localStorage.removeItem("wg_edits_" + e.lInfo.id));
+        location.reload();
+      });
+
+      // ── Tools Dropdown ──
+      const ddBtn = document.getElementById("btn-tools-dd");
+      const ddMenu = document.getElementById("tools-dd-menu");
+      ddBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        ddMenu.classList.toggle("open");
+      });
+      document.addEventListener("click", () => ddMenu.classList.remove("open"));
+
+      ddMenu.querySelectorAll(".dd-item").forEach((item) => {
+        item.addEventListener("click", () => {
+          ddMenu.classList.remove("open");
+          const t = item.dataset.tool;
+          if (t === "measure-dist") startMeasure("dist");
+          else if (t === "measure-area") startMeasure("area");
+          else if (t === "query") openModal("modal-query");
+          else if (t === "radius") openModal("modal-radius");
+          else if (t === "stats") openModal("modal-stats");
+          else if (t === "locate") map.locate({ setView: true, maxZoom: 17 });
+          else if (t === "print") window.print();
+        });
+      });
+
+      let gpsMarker = null;
+      map.on("locationfound", (e) => {
+        if (gpsMarker) map.removeLayer(gpsMarker);
+        gpsMarker = L.circleMarker(e.latlng, { radius: 8, color: "#fff", weight: 2, fillColor: "#2563eb", fillOpacity: 1 })
+          .addTo(map).bindPopup("Vị trí GPS của bạn").openPopup();
+      });
+
+      // ── Global Search ──
+      const searchWrap = document.getElementById("search-wrap");
+      if (!cfg.enableSearch) searchWrap.style.display = "none";
+      else {
+        const sInp = document.getElementById("search-input");
+        const sRes = document.getElementById("search-results");
+        sInp.addEventListener("input", function () {
+          const q = this.value.trim().toLowerCase();
+          sRes.innerHTML = "";
+          if (!q) { sRes.style.display = "none"; return; }
+          const hits = searchableItems.filter((it) => it.searchText.includes(q)).slice(0, 30);
+          if (!hits.length) sRes.innerHTML = '<div class="sr-item">Không tìm thấy đối tượng phù hợp</div>';
+          else hits.forEach((h) => {
+            const d = document.createElement("div");
+            d.className = "sr-item";
+            d.innerHTML = `<strong>${esc(h.layerName)}</strong>${esc(h.preview)}`;
+            d.addEventListener("click", () => {
+              zoomToLayerItem(h.layer);
+              openSideInfo(h.entry, h.feature, h.layer);
+              sRes.style.display = "none";
+            });
+            sRes.appendChild(d);
+          });
+          sRes.style.display = "block";
+        });
+        document.addEventListener("click", (e) => { if (!searchWrap.contains(e.target)) sRes.style.display = "none"; });
+      }
+
+      function zoomToLayerItem(layer) {
+        if (layer.getBounds) map.fitBounds(layer.getBounds(), { maxZoom: 18, padding: [40, 40] });
+        else if (layer.getLatLng) map.setView(layer.getLatLng(), 18);
+      }
+
+      // ── Coords Bar ──
+      const coordsBar = document.getElementById("coords-bar");
+      map.on("mousemove", (e) => {
+        coordsBar.textContent = `Lat: ${e.latlng.lat.toFixed(6)}, Lng: ${e.latlng.lng.toFixed(6)} | Zoom: ${map.getZoom()}`;
+      });
+
+      // ── Measurement (Distance & Area) ──
+      let measureMode = null;
+      let mPts = [];
+      let mShape = null;
+      let mMarks = [];
+      const mPanel = document.getElementById("measure-panel");
+      const mResult = document.getElementById("mp-result");
+
+      function clearMeasure() {
+        mPts = [];
+        if (mShape) { map.removeLayer(mShape); mShape = null; }
+        mMarks.forEach((mk) => map.removeLayer(mk));
+        mMarks = [];
+      }
+      function startMeasure(mode) {
+        measureMode = mode;
+        clearMeasure();
+        mPanel.style.display = "block";
+        document.getElementById("mp-title").textContent = mode === "dist" ? "Đo khoảng cách" : "Đo diện tích";
+        mResult.textContent = mode === "dist" ? "Click lên bản đồ để thêm điểm đo…" : "Click tối thiểu 3 điểm để tính diện tích…";
+        map.getContainer().style.cursor = "crosshair";
+      }
+      function updateMeasure() {
+        if (mShape) { map.removeLayer(mShape); mShape = null; }
+        if (measureMode === "dist" && mPts.length >= 2) {
+          mShape = L.polyline(mPts, { color: "#dc2626", weight: 2.5, dashArray: "6,4" }).addTo(map);
+          let dist = 0;
+          for (let i = 1; i < mPts.length; i++) dist += mPts[i-1].distanceTo(mPts[i]);
+          mResult.innerHTML = `<b>Chiều dài:</b> ${dist >= 1000 ? (dist/1000).toFixed(3) + " km" : dist.toFixed(1) + " m"} (${mPts.length} điểm)`;
+        } else if (measureMode === "area" && mPts.length >= 3) {
+          mShape = L.polygon(mPts, { color: "#dc2626", weight: 2, fillColor: "#ef4444", fillOpacity: 0.25 }).addTo(map);
+          const R = 6378137; let area = 0;
+          for (let i = 0; i < mPts.length; i++) {
+            const p1 = mPts[i], p2 = mPts[(i+1) % mPts.length];
+            area += ((p2.lng - p1.lng) * Math.PI / 180) * (2 + Math.sin(p1.lat * Math.PI / 180) + Math.sin(p2.lat * Math.PI / 180));
+          }
+          const m2 = Math.abs(area * R * R / 2);
+          mResult.innerHTML = `<b>Diện tích:</b> ${m2.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} m² (${(m2/10000).toFixed(4)} ha)`;
+        }
+      }
+      document.getElementById("mp-undo").addEventListener("click", () => {
+        mPts.pop();
+        const lastMk = mMarks.pop();
+        if (lastMk) map.removeLayer(lastMk);
+        updateMeasure();
+      });
+      document.getElementById("mp-clear").addEventListener("click", () => { clearMeasure(); mResult.textContent = "Đã xóa. Click để đo mới…"; });
+      document.getElementById("mp-close").addEventListener("click", () => {
+        measureMode = null; clearMeasure(); mPanel.style.display = "none"; map.getContainer().style.cursor = "";
+      });
+
+      // ── Modals Common ──
+      function openModal(id) { document.getElementById(id).classList.add("open"); }
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.remove("open"));
+      });
+
+      function populateLayerSelects() {
+        ["at-layer-sel", "qf-layer", "rs-layer", "st-layer"].forEach((id) => {
+          const sel = document.getElementById(id);
+          const cur = sel.value;
+          sel.innerHTML = layerEntries.map((e) => `<option value="${esc(e.lInfo.id)}">${esc(e.lInfo.name)} (${e.lInfo.count})</option>`).join("");
+          if (cur) sel.value = cur;
+        });
+        updateQueryFields();
+        updateStatFields();
+      }
+
+      // ── Attribute Table Modal ──
+      let atPage = 1;
+      const AT_PAGE_SIZE = 50;
+      let atFiltered = [];
+      let atEntry = null;
+
+      function openAttrTable(layerId) {
+        if (layerId) document.getElementById("at-layer-sel").value = layerId;
+        atPage = 1;
+        renderAttrTable();
+        openModal("modal-attr");
+      }
+      document.getElementById("btn-attr-table").addEventListener("click", () => openAttrTable());
+      document.getElementById("at-layer-sel").addEventListener("change", () => { atPage = 1; renderAttrTable(); });
+      document.getElementById("at-search").addEventListener("input", () => { atPage = 1; renderAttrTable(); });
+      document.getElementById("at-prev").addEventListener("click", () => { if (atPage > 1) { atPage--; renderAttrTable(); } });
+      document.getElementById("at-next").addEventListener("click", () => {
+        const maxP = Math.max(1, Math.ceil(atFiltered.length / AT_PAGE_SIZE));
+        if (atPage < maxP) { atPage++; renderAttrTable(); }
+      });
+
+      function renderAttrTable() {
+        const lid = document.getElementById("at-layer-sel").value;
+        atEntry = layerEntries.find((e) => e.lInfo.id === lid) || layerEntries[0];
+        if (!atEntry) return;
+        const q = document.getElementById("at-search").value.trim().toLowerCase();
+        const fields = atEntry.lInfo.fields;
+        const aliases = atEntry.lInfo.aliases || {};
+
+        atFiltered = atEntry.featureLayers.filter(({ feature }) => {
+          if (!q) return true;
+          return fields.some((f) => String(feature.properties?.[f] ?? "").toLowerCase().includes(q));
+        });
+
+        const maxP = Math.max(1, Math.ceil(atFiltered.length / AT_PAGE_SIZE));
+        if (atPage > maxP) atPage = maxP;
+        const slice = atFiltered.slice((atPage - 1) * AT_PAGE_SIZE, atPage * AT_PAGE_SIZE);
+
+        document.getElementById("at-count").textContent = `${atFiltered.length} đối tượng`;
+        document.getElementById("at-page-info").textContent = `${atPage} / ${maxP}`;
+
+        const thead = document.querySelector("#at-table thead");
+        const tbody = document.querySelector("#at-table tbody");
+        thead.innerHTML = "<tr>" + fields.map((f) => `<th>${esc(aliases[f] || f)}</th>`).join("") + "</tr>";
+        tbody.innerHTML = "";
+        slice.forEach(({ feature, layer }) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = fields.map((f) => `<td title="${esc(feature.properties?.[f] ?? "")}">${esc(feature.properties?.[f] ?? "")}</td>`).join("");
+          tr.addEventListener("click", () => {
+            document.getElementById("modal-attr").classList.remove("open");
+            zoomToLayerItem(layer);
+            openSideInfo(atEntry, feature, layer);
+          });
+          tbody.appendChild(tr);
+        });
+      }
+      document.getElementById("at-csv").addEventListener("click", () => {
+        if (!atEntry) return;
+        exportFeaturesCSV(atFiltered.map((x) => x.feature), atEntry.lInfo.fields, atEntry.lInfo.aliases || {}, atEntry.lInfo.id + ".csv");
+      });
+      document.getElementById("at-geojson").addEventListener("click", () => {
+        if (!atEntry) return;
+        exportFeaturesGeoJSON(atFiltered.map((x) => x.feature), atEntry.lInfo.name, atEntry.lInfo.id + ".geojson");
+      });
+
+      // ── Query / Filter Modal ──
+      let qfHits = [];
+      let qfEntry = null;
+      function updateQueryFields() {
+        const lid = document.getElementById("qf-layer").value;
+        const entry = layerEntries.find((e) => e.lInfo.id === lid) || layerEntries[0];
+        if (!entry) return;
+        const aliases = entry.lInfo.aliases || {};
+        document.getElementById("qf-field").innerHTML = entry.lInfo.fields.map((f) => `<option value="${esc(f)}">${esc(aliases[f] || f)}</option>`).join("");
+      }
+      document.getElementById("qf-layer").addEventListener("change", updateQueryFields);
+      document.getElementById("qf-run").addEventListener("click", () => {
+        const lid = document.getElementById("qf-layer").value;
+        qfEntry = layerEntries.find((e) => e.lInfo.id === lid);
+        if (!qfEntry) return;
+        const field = document.getElementById("qf-field").value;
+        const op = document.getElementById("qf-op").value;
+        const val = document.getElementById("qf-val").value.trim();
+
+        qfHits = qfEntry.featureLayers.filter(({ feature }) => {
+          const raw = feature.properties?.[field] ?? "";
+          const sRaw = String(raw).toLowerCase();
+          const sVal = val.toLowerCase();
+          if (op === "contains") return sRaw.includes(sVal);
+          if (op === "eq") return sRaw === sVal;
+          if (op === "neq") return sRaw !== sVal;
+          const nRaw = parseFloat(raw), nVal = parseFloat(val);
+          if (op === "gt") return !isNaN(nRaw) && !isNaN(nVal) && nRaw > nVal;
+          if (op === "lt") return !isNaN(nRaw) && !isNaN(nVal) && nRaw < nVal;
+          return false;
+        });
+
+        highlightGroup.clearLayers();
+        qfHits.forEach(({ feature }) => {
+          L.geoJSON(feature, { style: { color: "#facc15", weight: 4, fillColor: "#fef08a", fillOpacity: 0.45 } }).addTo(highlightGroup);
+        });
+        if (highlightGroup.getBounds().isValid()) map.fitBounds(highlightGroup.getBounds(), { maxZoom: 18, padding: [30, 30] });
+
+        document.getElementById("qf-summary").textContent = `Tìm thấy ${qfHits.length} đối tượng phù hợp (đã tô vàng trên bản đồ).`;
+        const fields = qfEntry.lInfo.fields.slice(0, 8);
+        const aliases = qfEntry.lInfo.aliases || {};
+        document.querySelector("#qf-table thead").innerHTML = "<tr>" + fields.map((f) => `<th>${esc(aliases[f] || f)}</th>`).join("") + "</tr>";
+        const tbody = document.querySelector("#qf-table tbody");
+        tbody.innerHTML = "";
+        qfHits.slice(0, 100).forEach(({ feature, layer }) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = fields.map((f) => `<td>${esc(feature.properties?.[f] ?? "")}</td>`).join("");
+          tr.addEventListener("click", () => {
+            document.getElementById("modal-query").classList.remove("open");
+            zoomToLayerItem(layer);
+            openSideInfo(qfEntry, feature, layer);
+          });
+          tbody.appendChild(tr);
+        });
+      });
+      document.getElementById("qf-clear").addEventListener("click", () => {
+        highlightGroup.clearLayers();
+        document.getElementById("qf-summary").textContent = "Đã xóa highlight lọc.";
+      });
+      document.getElementById("qf-csv").addEventListener("click", () => {
+        if (qfEntry && qfHits.length) exportFeaturesCSV(qfHits.map((x) => x.feature), qfEntry.lInfo.fields, qfEntry.lInfo.aliases || {}, qfEntry.lInfo.id + "_filtered.csv");
+      });
+      document.getElementById("qf-geojson").addEventListener("click", () => {
+        if (qfEntry && qfHits.length) exportFeaturesGeoJSON(qfHits.map((x) => x.feature), qfEntry.lInfo.name, qfEntry.lInfo.id + "_filtered.geojson");
+      });
+
+      // ── Radius Search ──
+      let radiusPicking = false;
+      let radiusCircle = null;
+      let rsHits = [];
+      let rsEntry = null;
+      document.getElementById("rs-pick").addEventListener("click", () => {
+        radiusPicking = true;
+        document.getElementById("modal-radius").classList.remove("open");
+        map.getContainer().style.cursor = "crosshair";
+      });
+      document.getElementById("rs-clear").addEventListener("click", () => {
+        if (radiusCircle) { map.removeLayer(radiusCircle); radiusCircle = null; }
+        highlightGroup.clearLayers();
+        document.getElementById("rs-summary").textContent = "Đã xóa vùng tìm kiếm.";
+        document.querySelector("#rs-table tbody").innerHTML = "";
+      });
+      document.getElementById("rs-csv").addEventListener("click", () => {
+        if (rsEntry && rsHits.length) exportFeaturesCSV(rsHits.map((x) => x.feature), rsEntry.lInfo.fields, rsEntry.lInfo.aliases || {}, rsEntry.lInfo.id + "_radius.csv");
+      });
+
+      map.on("click", (e) => {
+        if (measureMode) {
+          mPts.push(e.latlng);
+          mMarks.push(L.circleMarker(e.latlng, { radius: 4, color: "#dc2626", fillColor: "#ef4444", fillOpacity: 1 }).addTo(map));
+          updateMeasure();
+          return;
+        }
+        if (radiusPicking) {
+          radiusPicking = false;
+          map.getContainer().style.cursor = "";
+          const rad = Math.max(10, Number(document.getElementById("rs-radius").value) || 500);
+          if (radiusCircle) map.removeLayer(radiusCircle);
+          radiusCircle = L.circle(e.latlng, { radius: rad, color: "#0284c7", weight: 2, fillColor: "#38bdf8", fillOpacity: 0.18 }).addTo(map);
+
+          const lid = document.getElementById("rs-layer").value;
+          rsEntry = layerEntries.find((en) => en.lInfo.id === lid) || layerEntries[0];
+          if (!rsEntry) return;
+
+          rsHits = rsEntry.featureLayers.filter(({ layer }) => {
+            const c = layer.getBounds ? layer.getBounds().getCenter() : (layer.getLatLng ? layer.getLatLng() : null);
+            return c && e.latlng.distanceTo(c) <= rad;
+          });
+
+          highlightGroup.clearLayers();
+          rsHits.forEach(({ feature }) => {
+            L.geoJSON(feature, { style: { color: "#facc15", weight: 3.5, fillColor: "#fef08a", fillOpacity: 0.4 } }).addTo(highlightGroup);
+          });
+          map.fitBounds(radiusCircle.getBounds(), { padding: [30, 30] });
+
+          document.getElementById("rs-summary").textContent = `Tìm thấy ${rsHits.length} đối tượng trong bán kính ${rad} m quanh (${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}).`;
+          const fields = rsEntry.lInfo.fields.slice(0, 6);
+          const aliases = rsEntry.lInfo.aliases || {};
+          document.querySelector("#rs-table thead").innerHTML = "<tr>" + fields.map((f) => `<th>${esc(aliases[f] || f)}</th>`).join("") + "</tr>";
+          const tbody = document.querySelector("#rs-table tbody");
+          tbody.innerHTML = "";
+          rsHits.slice(0, 100).forEach(({ feature, layer }) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = fields.map((f) => `<td>${esc(feature.properties?.[f] ?? "")}</td>`).join("");
+            tr.addEventListener("click", () => {
+              document.getElementById("modal-radius").classList.remove("open");
+              zoomToLayerItem(layer);
+              openSideInfo(rsEntry, feature, layer);
+            });
+            tbody.appendChild(tr);
+          });
+          openModal("modal-radius");
+        }
+      });
+
+      // ── Statistics Modal ──
+      function updateStatFields() {
+        const lid = document.getElementById("st-layer").value;
+        const entry = layerEntries.find((e) => e.lInfo.id === lid) || layerEntries[0];
+        if (!entry) return;
+        const aliases = entry.lInfo.aliases || {};
+        const opts = entry.lInfo.fields.map((f) => `<option value="${esc(f)}">${esc(aliases[f] || f)}</option>`).join("");
+        document.getElementById("st-group").innerHTML = opts;
+        document.getElementById("st-metric").innerHTML = '<option value="__count__">Đếm số lượng đối tượng</option>' + opts;
+      }
+      document.getElementById("st-layer").addEventListener("change", updateStatFields);
+      document.getElementById("st-run").addEventListener("click", () => {
+        const lid = document.getElementById("st-layer").value;
+        const entry = layerEntries.find((e) => e.lInfo.id === lid);
+        if (!entry) return;
+        const grpField = document.getElementById("st-group").value;
+        const metField = document.getElementById("st-metric").value;
+        const buckets = {};
+        let total = 0;
+        entry.featureLayers.forEach(({ feature }) => {
+          const key = String(feature.properties?.[grpField] ?? "").trim() || "(Trống)";
+          let val = 1;
+          if (metField !== "__count__") {
+            const num = parseFloat(String(feature.properties?.[metField] ?? "").replace(/,/g, "."));
+            val = isNaN(num) ? 0 : num;
+          }
+          buckets[key] = (buckets[key] || 0) + val;
+          total += val;
+        });
+        const sorted = Object.entries(buckets).sort((a, b) => b[1] - a[1]).slice(0, 20);
+        const maxVal = sorted.length ? Math.max(...sorted.map((x) => x[1]), 1) : 1;
+        document.getElementById("st-summary").textContent = `Tổng cộng: ${total.toLocaleString("vi-VN", { maximumFractionDigits: 2 })} (${sorted.length} nhóm hàng đầu)`;
+        document.getElementById("st-bars").innerHTML = sorted.map(([k, v]) => {
+          const pct = Math.round((v / maxVal) * 100);
+          return `<div class="stat-bar-wrap"><div class="stat-bar-lbl"><span>${esc(k)}</span><b>${v.toLocaleString("vi-VN", { maximumFractionDigits: 2 })}</b></div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:${pct}%"></div></div></div>`;
+        }).join("");
+      });
+
+      populateLayerSelects();
+    })();
+  </script>
+</body>
+</html>

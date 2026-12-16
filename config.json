@@ -1,0 +1,630 @@
+{
+  "layers": [
+    {
+      "name": "lv61 — elements",
+      "file": "data/lv61_elements.geojson",
+      "count": 786,
+      "fields": [
+        "Type",
+        "Level",
+        "GraphicGroup",
+        "ColorIndex",
+        "Weight",
+        "Style",
+        "EntityNum",
+        "MSLink",
+        "Text",
+        "ULink"
+      ],
+      "search_fields": [
+        "Type",
+        "Level",
+        "GraphicGroup",
+        "ColorIndex",
+        "Weight",
+        "Style",
+        "EntityNum",
+        "MSLink",
+        "Text",
+        "ULink"
+      ],
+      "field_aliases": {},
+      "style": {
+        "geomType": "Line",
+        "fillColor": "#0284c7",
+        "strokeColor": "#0284c7",
+        "fillOpacity": 0.9,
+        "weight": 2.0,
+        "dashArray": "",
+        "radius": 6,
+        "noFill": false,
+        "classifyField": "",
+        "classifyColors": {}
+      },
+      "label": {
+        "enabled": false,
+        "fields": [],
+        "separator": " - ",
+        "fontSize": 11,
+        "bold": true,
+        "color": "#0f172a",
+        "bufferEnabled": true,
+        "bufferColor": "#ffffff",
+        "minZoom": 13
+      },
+      "display": {
+        "hiddenByDefault": false,
+        "cluster": false
+      }
+    },
+    {
+      "name": "lv61 — elements",
+      "file": "data/lv61_elements_2.geojson",
+      "count": 132,
+      "fields": [
+        "Type",
+        "Level",
+        "GraphicGroup",
+        "ColorIndex",
+        "Weight",
+        "Style",
+        "EntityNum",
+        "MSLink",
+        "Text",
+        "ULink"
+      ],
+      "search_fields": [
+        "Type",
+        "Level",
+        "GraphicGroup",
+        "ColorIndex",
+        "Weight",
+        "Style",
+        "EntityNum",
+        "MSLink",
+        "Text",
+        "ULink"
+      ],
+      "field_aliases": {},
+      "style": {
+        "geomType": "Polygon",
+        "fillColor": "#e11d48",
+        "strokeColor": "#e11d48",
+        "fillOpacity": 0.35,
+        "weight": 2.0,
+        "dashArray": "",
+        "radius": 6,
+        "noFill": false,
+        "classifyField": "",
+        "classifyColors": {}
+      },
+      "label": {
+        "enabled": false,
+        "fields": [],
+        "separator": " - ",
+        "fontSize": 11,
+        "bold": true,
+        "color": "#0f172a",
+        "bufferEnabled": true,
+        "bufferColor": "#ffffff",
+        "minZoom": 13
+      },
+      "display": {
+        "hiddenByDefault": false,
+        "cluster": false
+      }
+    },
+    {
+      "name": "mat_bang_Level_18_LineString",
+      "file": "data/mat_bang_level_18_linestring.geojson",
+      "count": 1,
+      "fields": [
+        "fid",
+        "id",
+        "Name",
+        "description",
+        "timestamp",
+        "begin",
+        "end",
+        "altitudeMode",
+        "tessellate",
+        "extrude",
+        "visibility",
+        "drawOrder",
+        "icon"
+      ],
+      "search_fields": [
+        "fid",
+        "id",
+        "Name",
+        "description",
+        "timestamp",
+        "begin",
+        "end",
+        "altitudeMode",
+        "tessellate",
+        "extrude",
+        "visibility",
+        "drawOrder",
+        "icon"
+      ],
+      "field_aliases": {},
+      "style": {
+        "geomType": "Line",
+        "fillColor": "#1565c0",
+        "strokeColor": "#1565c0",
+        "fillOpacity": 0.95,
+        "weight": 1.4,
+        "dashArray": "",
+        "radius": 6,
+        "noFill": false,
+        "classifyField": "",
+        "classifyColors": {}
+      },
+      "label": {
+        "enabled": false,
+        "fields": [],
+        "separator": " - ",
+        "fontSize": 11,
+        "bold": true,
+        "color": "#0f172a",
+        "bufferEnabled": true,
+        "bufferColor": "#ffffff",
+        "minZoom": 13
+      },
+      "display": {
+        "hiddenByDefault": false,
+        "cluster": false
+      }
+    },
+    {
+      "name": "mat_bang_Level_18_Polygon",
+      "file": "data/mat_bang_level_18_polygon.geojson",
+      "count": 1,
+      "fields": [
+        "fid",
+        "id",
+        "Name",
+        "description",
+        "timestamp",
+        "begin",
+        "end",
+        "altitudeMode",
+        "tessellate",
+        "extrude",
+        "visibility",
+        "drawOrder",
+        "icon",
+        "DienTich_m2"
+      ],
+      "search_fields": [
+        "fid",
+        "id",
+        "Name",
+        "description",
+        "timestamp",
+        "begin",
+        "end",
+        "altitudeMode",
+        "tessellate",
+        "extrude",
+        "visibility",
+        "drawOrder",
+        "icon",
+        "DienTich_m2"
+      ],
+      "field_aliases": {},
+      "style": {
+        "geomType": "Polygon",
+        "fillColor": "#ffffff",
+        "strokeColor": "#ffffff",
+        "fillOpacity": 1.0,
+        "weight": 1.4,
+        "dashArray": "",
+        "radius": 6,
+        "noFill": false,
+        "classifyField": "",
+        "classifyColors": {}
+      },
+      "label": {
+        "enabled": false,
+        "fields": [],
+        "separator": " - ",
+        "fontSize": 11,
+        "bold": true,
+        "color": "#0f172a",
+        "bufferEnabled": true,
+        "bufferColor": "#ffffff",
+        "minZoom": 13
+      },
+      "display": {
+        "hiddenByDefault": false,
+        "cluster": false
+      }
+    },
+    {
+      "name": "mat_bang_Level_27_Polygon",
+      "file": "data/mat_bang_level_27_polygon.geojson",
+      "count": 1,
+      "fields": [
+        "fid",
+        "id",
+        "Name",
+        "description",
+        "timestamp",
+        "begin",
+        "end",
+        "altitudeMode",
+        "tessellate",
+        "extrude",
+        "visibility",
+        "drawOrder",
+        "icon",
+        "DienTich_m2"
+      ],
+      "search_fields": [
+        "fid",
+        "id",
+        "Name",
+        "description",
+        "timestamp",
+        "begin",
+        "end",
+        "altitudeMode",
+        "tessellate",
+        "extrude",
+        "visibility",
+        "drawOrder",
+        "icon",
+        "DienTich_m2"
+      ],
+      "field_aliases": {},
+      "style": {
+        "geomType": "Polygon",
+        "fillColor": "#ffffff",
+        "strokeColor": "#ffffff",
+        "fillOpacity": 1.0,
+        "weight": 1.4,
+        "dashArray": "",
+        "radius": 6,
+        "noFill": false,
+        "classifyField": "",
+        "classifyColors": {}
+      },
+      "label": {
+        "enabled": false,
+        "fields": [],
+        "separator": " - ",
+        "fontSize": 11,
+        "bold": true,
+        "color": "#0f172a",
+        "bufferEnabled": true,
+        "bufferColor": "#ffffff",
+        "minZoom": 13
+      },
+      "display": {
+        "hiddenByDefault": false,
+        "cluster": false
+      }
+    },
+    {
+      "name": "mat_bang_Level_60_LineString",
+      "file": "data/mat_bang_level_60_linestring.geojson",
+      "count": 2,
+      "fields": [
+        "fid",
+        "id",
+        "Name",
+        "description",
+        "timestamp",
+        "begin",
+        "end",
+        "altitudeMode",
+        "tessellate",
+        "extrude",
+        "visibility",
+        "drawOrder",
+        "icon"
+      ],
+      "search_fields": [
+        "fid",
+        "id",
+        "Name",
+        "description",
+        "timestamp",
+        "begin",
+        "end",
+        "altitudeMode",
+        "tessellate",
+        "extrude",
+        "visibility",
+        "drawOrder",
+        "icon"
+      ],
+      "field_aliases": {},
+      "style": {
+        "geomType": "Line",
+        "fillColor": "#1565c0",
+        "strokeColor": "#1565c0",
+        "fillOpacity": 0.95,
+        "weight": 1.4,
+        "dashArray": "",
+        "radius": 6,
+        "noFill": false,
+        "classifyField": "",
+        "classifyColors": {}
+      },
+      "label": {
+        "enabled": false,
+        "fields": [],
+        "separator": " - ",
+        "fontSize": 11,
+        "bold": true,
+        "color": "#0f172a",
+        "bufferEnabled": true,
+        "bufferColor": "#ffffff",
+        "minZoom": 13
+      },
+      "display": {
+        "hiddenByDefault": false,
+        "cluster": false
+      }
+    },
+    {
+      "name": "mat_bang_Level_61_LineString",
+      "file": "data/mat_bang_level_61_linestring.geojson",
+      "count": 3,
+      "fields": [
+        "fid",
+        "id",
+        "Name",
+        "description",
+        "timestamp",
+        "begin",
+        "end",
+        "altitudeMode",
+        "tessellate",
+        "extrude",
+        "visibility",
+        "drawOrder",
+        "icon"
+      ],
+      "search_fields": [
+        "fid",
+        "id",
+        "Name",
+        "description",
+        "timestamp",
+        "begin",
+        "end",
+        "altitudeMode",
+        "tessellate",
+        "extrude",
+        "visibility",
+        "drawOrder",
+        "icon"
+      ],
+      "field_aliases": {},
+      "style": {
+        "geomType": "Line",
+        "fillColor": "#fff200",
+        "strokeColor": "#fff200",
+        "fillOpacity": 0.95,
+        "weight": 1.4,
+        "dashArray": "",
+        "radius": 6,
+        "noFill": false,
+        "classifyField": "",
+        "classifyColors": {}
+      },
+      "label": {
+        "enabled": false,
+        "fields": [],
+        "separator": " - ",
+        "fontSize": 11,
+        "bold": true,
+        "color": "#0f172a",
+        "bufferEnabled": true,
+        "bufferColor": "#ffffff",
+        "minZoom": 13
+      },
+      "display": {
+        "hiddenByDefault": false,
+        "cluster": false
+      }
+    },
+    {
+      "name": "mat_bang_Level_62_Polygon",
+      "file": "data/mat_bang_level_62_polygon.geojson",
+      "count": 4,
+      "fields": [
+        "fid",
+        "id",
+        "Name",
+        "description",
+        "timestamp",
+        "begin",
+        "end",
+        "altitudeMode",
+        "tessellate",
+        "extrude",
+        "visibility",
+        "drawOrder",
+        "icon",
+        "DienTich_m2"
+      ],
+      "search_fields": [
+        "fid",
+        "id",
+        "Name",
+        "description",
+        "timestamp",
+        "begin",
+        "end",
+        "altitudeMode",
+        "tessellate",
+        "extrude",
+        "visibility",
+        "drawOrder",
+        "icon",
+        "DienTich_m2"
+      ],
+      "field_aliases": {},
+      "style": {
+        "geomType": "Polygon",
+        "fillColor": "#ffffff",
+        "strokeColor": "#ffffff",
+        "fillOpacity": 1.0,
+        "weight": 1.4,
+        "dashArray": "",
+        "radius": 6,
+        "noFill": false,
+        "classifyField": "",
+        "classifyColors": {}
+      },
+      "label": {
+        "enabled": false,
+        "fields": [],
+        "separator": " - ",
+        "fontSize": 11,
+        "bold": true,
+        "color": "#0f172a",
+        "bufferEnabled": true,
+        "bufferColor": "#ffffff",
+        "minZoom": 13
+      },
+      "display": {
+        "hiddenByDefault": false,
+        "cluster": false
+      }
+    },
+    {
+      "name": "mat_bang_Level_63_LineString",
+      "file": "data/mat_bang_level_63_linestring.geojson",
+      "count": 5,
+      "fields": [
+        "fid",
+        "id",
+        "Name",
+        "description",
+        "timestamp",
+        "begin",
+        "end",
+        "altitudeMode",
+        "tessellate",
+        "extrude",
+        "visibility",
+        "drawOrder",
+        "icon"
+      ],
+      "search_fields": [
+        "fid",
+        "id",
+        "Name",
+        "description",
+        "timestamp",
+        "begin",
+        "end",
+        "altitudeMode",
+        "tessellate",
+        "extrude",
+        "visibility",
+        "drawOrder",
+        "icon"
+      ],
+      "field_aliases": {},
+      "style": {
+        "geomType": "Line",
+        "fillColor": "#ff0000",
+        "strokeColor": "#ff0000",
+        "fillOpacity": 0.95,
+        "weight": 1.4,
+        "dashArray": "",
+        "radius": 6,
+        "noFill": false,
+        "classifyField": "",
+        "classifyColors": {}
+      },
+      "label": {
+        "enabled": false,
+        "fields": [],
+        "separator": " - ",
+        "fontSize": 11,
+        "bold": true,
+        "color": "#0f172a",
+        "bufferEnabled": true,
+        "bufferColor": "#ffffff",
+        "minZoom": 13
+      },
+      "display": {
+        "hiddenByDefault": false,
+        "cluster": false
+      }
+    },
+    {
+      "name": "mat_bang_Level_63_Polygon",
+      "file": "data/mat_bang_level_63_polygon.geojson",
+      "count": 1,
+      "fields": [
+        "fid",
+        "id",
+        "Name",
+        "description",
+        "timestamp",
+        "begin",
+        "end",
+        "altitudeMode",
+        "tessellate",
+        "extrude",
+        "visibility",
+        "drawOrder",
+        "icon",
+        "DienTich_m2"
+      ],
+      "search_fields": [
+        "fid",
+        "id",
+        "Name",
+        "description",
+        "timestamp",
+        "begin",
+        "end",
+        "altitudeMode",
+        "tessellate",
+        "extrude",
+        "visibility",
+        "drawOrder",
+        "icon",
+        "DienTich_m2"
+      ],
+      "field_aliases": {},
+      "style": {
+        "geomType": "Polygon",
+        "fillColor": "#ff0000",
+        "strokeColor": "#ff0000",
+        "fillOpacity": 1.0,
+        "weight": 1.4,
+        "dashArray": "",
+        "radius": 6,
+        "noFill": false,
+        "classifyField": "",
+        "classifyColors": {}
+      },
+      "label": {
+        "enabled": false,
+        "fields": [],
+        "separator": " - ",
+        "fontSize": 11,
+        "bold": true,
+        "color": "#0f172a",
+        "bufferEnabled": true,
+        "bufferColor": "#ffffff",
+        "minZoom": 13
+      },
+      "display": {
+        "hiddenByDefault": false,
+        "cluster": false
+      }
+    }
+  ]
+}
